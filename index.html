@@ -107,10 +107,16 @@ dialog .precio{color:#ffd23f}
  #verCarro{margin-top:auto}
 }
 @media(max-width:700px){.tabs,.producto,.ingreso{grid-template-columns:1fr}#login .lado{display:none}}
+.tarjeta{background:#fff;border-radius:16px;padding:20px;margin-bottom:12px;box-shadow:0 8px 20px #3b1d7a26}
+.tarjeta ul{padding:8px 0 8px 20px}
+.tarjeta .main{margin-top:12px}
+.top{display:flex;gap:16px;align-items:center;border:3px solid #ffd23f}
+.top img{width:64px;border-radius:10px}
+.faq{scroll-margin-top:12px}
 </style>
 </head>
 <body>
-<nav><b>MineVoid</b><a class="chip" href="#tienda" id="usuarioNav">Iniciar sesión</a><div id="lateral"></div><a href="#faq">Ayuda</a><a href="#terminos">Términos y reembolsos</a><button id="verCarro" class="main">Carrito (0)</button></nav>
+<nav><b>MineVoid</b><a class="chip" href="#tienda" id="usuarioNav">Iniciar sesión</a><div id="lateral"></div><a href="#novedades">Novedades</a><a href="#soporte">Soporte</a><a href="#faq">Ayuda</a><a href="#terminos">Términos y reembolsos</a><button id="verCarro" class="main">Carrito (0)</button></nav>
 <header>
  <canvas id="cielo" aria-hidden="true"></canvas>
  <img id="logo" src="logo.png" alt="MineVoid Network" onerror="this.hidden=true">
@@ -143,6 +149,9 @@ dialog .precio{color:#ffd23f}
 </div>
 </dialog>
 <main id="tienda"></main>
+<section class="faq" id="top"><h2>Top donador</h2><div class="tarjeta top"><img id="topCara" src="https://mc-heads.net/avatar/MHF_Question/64" alt=""><div><h3 id="topNombre">Todavía no hay top donador</h3><p id="topTexto">Puede ser vos.</p></div></div></section>
+<section class="faq" id="novedades"><h2>Novedades</h2><div id="listaNovedades"></div></section>
+<section class="faq" id="soporte"><h2>Pedir soporte</h2><div class="tarjeta"><p>Abrí un ticket en nuestro Discord y mandá:</p><ul><li>Tu nick y si jugás en Java o Bedrock</li><li>El número de transacción de Tebex</li><li>Qué pasó y, si podés, una captura</li></ul><p>Nunca mandes tu contraseña ni los datos de tu tarjeta.</p><button class="main" id="ticket">Ir al Discord</button></div></section>
 <section id="comprar"><h2>Cómo comprar</h2>
  <ol class="pasos"><li>Elegí Java o Bedrock y escribí tu nick tal cual.</li><li>Agregá productos al carrito y pagá en Tebex.</li><li>Entrá al servidor. Si tu compra no llega, avisá al staff.</li></ol>
 </section>
@@ -164,6 +173,8 @@ dialog .precio{color:#ffd23f}
 <div id="msg" role="status"></div>
 <script>
 /* ====== EDITÁ SOLO ESTA PARTE ====== */
+const NOVEDADES = [{fecha:"Fecha a confirmar", titulo:"Apertura", texto:"Muy pronto abrimos MineVoid Network."}];
+const DISCORD_INVITE = "";  // tu enlace https://discord.gg/...
 const PREFIJO_BEDROCK = ".";  // el que use tu servidor para jugadores Bedrock
 const DISCORD_ID = "1381047700195119136";  // ID de tu servidor de Discord
 const TOKEN  = "14l8z-6ea0024451d85447d0707e4ef5356609c2a7d426";  // Token PÚBLICO de la Headless API (nunca la secret key)
@@ -176,9 +187,9 @@ const SECCIONES = [
    ,{nombre:"Fantasmal", imagen:"fantasmal.png",precio:"10.00", mensual:true, requiere:"Void", id:0, color:"#667085", beneficios:[]}
   ]},
   {titulo:"Kits premium", imagen:"kits.png", fondo:"#1769c2", items:[
-    {nombre:"Kit Supremo", precio:"15.99", id:0, beneficios:[]},
-    {nombre:"Kit Minero",  precio:"14.99", id:0, beneficios:[]},
-    {nombre:"Kit Spawner", precio:"19.99", id:0, beneficios:[]}
+    {nombre:"Kit Supremo", imagen:"supremo.jpg", precio:"15.99", id:0, beneficios:[]},
+    {nombre:"Kit Minero", imagen:"minero.jpg",  precio:"14.99", id:0, beneficios:[]},
+    {nombre:"Kit Spawner", imagen:"spawner.jpg", precio:"19.99", id:0, beneficios:[]}
   ]},
   {titulo:"Protecciones", imagen:"protecciones.png", fondo:"#0f8a6a", items:[
     {nombre:"Protección 200x200", precio:"5.00", id:0, beneficios:[]}
@@ -201,7 +212,7 @@ function crear(tag,texto,padre,clase){const e=document.createElement(tag);e.text
 const precio=i=>"$"+i.precio+(i.mensual?" al mes":"");
 function abrir(titulo){const v=$("ventana");v.textContent="";v.className="";crear("h3",titulo,v);if(!v.open)v.showModal();return v}
 function cerrar(v){crear("button","Cerrar",v).onclick=()=>$("ventana").close()}
-function contar(){$("verCarro").textContent=`Carrito (${carro.length})`}
+function contar(){try{localStorage.setItem("carro",JSON.stringify(carro.map(i=>i.nombre)))}catch(e){}$("verCarro").textContent=`Carrito (${carro.length})`}
 function agregar(i){if(!usuario){pendiente=i;return $("login").showModal()}if(carro.includes(i))return aviso("Ya está en tu carrito.");carro.push(i);contar();aviso(i.nombre+" agregado al carrito."+(i.requiere?" Requiere el rango "+i.requiere+".":""))}
 function ver(i){
   const v=abrir(i.nombre);if(i.imagen){const im=crear("img","",v,"arte");im.src=i.imagen;im.alt=""}
@@ -355,6 +366,25 @@ $("formNick").onsubmit=e=>{
 };
 $("nick").oninput=()=>{usuario="";$("usuarioNav").textContent="Iniciar sesión";$("saludo").textContent=""};
 document.querySelectorAll("[name=plat]").forEach(x=>x.onchange=$("nick").oninput);
+// Carrito guardado en este navegador
+try{
+  if(location.search==="?gracias")localStorage.removeItem("carro");
+  const guardado=JSON.parse(localStorage.getItem("carro")||"[]");
+  carro.push(...SECCIONES.flatMap(s=>s.items).filter(i=>guardado.includes(i.nombre)));
+  contar();
+}catch(e){}
+// El top donador lo calcula GitHub y lo guarda en top.json
+fetch("https://raw.githubusercontent.com/santufex/Tienda/main/top.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(t=>{
+  if(!t||!t.nick)return;
+  $("topNombre").textContent=t.nick;$("topTexto").textContent="Top donador de este mes";
+  $("topCara").src="https://mc-heads.net/avatar/"+encodeURIComponent(t.nick.replace(PREFIJO_BEDROCK,""))+"/64";
+}).catch(()=>{});
+if(!NOVEDADES.length)crear("p","Pronto vas a ver las novedades acá.",$("listaNovedades"),"tarjeta");
+for(const n of NOVEDADES){const t=crear("article","",$("listaNovedades"),"tarjeta");crear("h3",n.titulo,t);crear("small",n.fecha,t);crear("p",n.texto,t)}
+$("ticket").onclick=()=>{
+  const url=DISCORD_INVITE||$("discord").getAttribute("href");
+  if(url)window.open(url,"_blank","noopener");else aviso("El enlace de Discord todavía no está cargado.");
+};
 if(location.search==="?gracias")aviso("¡Gracias por tu compra!");
 
 /* Fondo espacial */
