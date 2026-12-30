@@ -176,6 +176,12 @@ body.reyes .bloque>h2::before{content:"👑 "}
 .regalo{position:absolute!important;top:-30px;pointer-events:none;animation:caer linear infinite}
 @keyframes caer{to{translate:0 600px;rotate:360deg}}
 @media(prefers-reduced-motion:reduce){.regalo,.vuelo{display:none}}
+.barra{height:24px;margin:12px 0 6px;background:#e2d9ff;border-radius:20px;overflow:hidden}
+#avance{width:0;height:100%;border-radius:20px;background:repeating-linear-gradient(45deg,#8b5cf6 0 12px,#a855f7 12px 24px);box-shadow:0 0 16px #a855f7;transition:width 1.2s}
+/* Cursor propio: espada del Void */
+body,dialog{cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M2%202L11%204%2024%2017%2017%2024%204%2011Z%22%20fill%3D%22%23a855f7%22%20stroke%3D%22%2314082e%22%20stroke-width%3D%222%22/%3E%3Cpath%20d%3D%22M4%204L20%2020%22%20stroke%3D%22%23f3e8ff%22%20stroke-width%3D%222.5%22/%3E%3Cpath%20d%3D%22M13%2026L26%2013%2029%2016%2016%2029Z%22%20fill%3D%22%234c1d95%22%20stroke%3D%22%2314082e%22%20stroke-width%3D%222%22/%3E%3Cpath%20d%3D%22M21%2024L24%2021%2030%2027%2027%2030Z%22%20fill%3D%22%233b1785%22%20stroke%3D%22%2314082e%22%20stroke-width%3D%222%22/%3E%3C/svg%3E") 2 2,auto}
+a,button,summary,label,.item,.chip{cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M2%202L11%204%2024%2017%2017%2024%204%2011Z%22%20fill%3D%22%233ef0b8%22%20stroke%3D%22%2314082e%22%20stroke-width%3D%222%22/%3E%3Cpath%20d%3D%22M4%204L20%2020%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%222.5%22/%3E%3Cpath%20d%3D%22M13%2026L26%2013%2029%2016%2016%2029Z%22%20fill%3D%22%234c1d95%22%20stroke%3D%22%2314082e%22%20stroke-width%3D%222%22/%3E%3Cpath%20d%3D%22M21%2024L24%2021%2030%2027%2027%2030Z%22%20fill%3D%22%233b1785%22%20stroke%3D%22%2314082e%22%20stroke-width%3D%222%22/%3E%3C/svg%3E") 2 2,pointer}
+input{cursor:text}
 </style>
 </head>
 <body>
@@ -216,6 +222,7 @@ body.reyes .bloque>h2::before{content:"👑 "}
 </div>
 </dialog>
 <main id="tienda"></main>
+<section class="faq" id="meta"><h2>Meta del mes</h2><div class="tarjeta"><p>Entre todos juntamos <b>$30</b> y hay evento para todo el servidor.</p><div class="barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="barra"><div id="avance"></div></div><p id="metaTexto">$0 de $30</p></div></section>
 <section class="faq" id="top"><h2>Top donador</h2><div class="tarjeta top"><img id="topCara" src="https://mc-heads.net/avatar/MHF_Question/64" alt=""><div><h3 id="topNombre">Todavía no hay top donador</h3><p id="topTexto">Puede ser vos.</p></div></div></section>
 <section class="faq" id="novedades"><h2>Novedades</h2><div id="listaNovedades"></div></section>
 <section class="faq" id="soporte"><h2>Pedir soporte</h2><div class="tarjeta"><p>Abrí un ticket en nuestro Discord y mandá:</p><ul><li>Tu nick y si jugás en Java o Bedrock</li><li>El número de transacción de Tebex</li><li>Qué pasó y, si podés, una captura</li></ul><p>Nunca mandes tu contraseña ni los datos de tu tarjeta.</p><button class="main" id="ticket">Ir al Discord</button></div></section>
@@ -241,7 +248,7 @@ body.reyes .bloque>h2::before{content:"👑 "}
 <script>
 /* ====== EDITÁ SOLO ESTA PARTE ====== */
 const NOVEDADES = [{fecha:"Fecha a confirmar", titulo:"Apertura", texto:"Muy pronto abrimos MineVoid Network."}];
-const DISCORD_INVITE = "";  // tu enlace https://discord.gg/...
+const DISCORD_INVITE = "https://discord.gg/JnNdz2d6t2";  // tu enlace https://discord.gg/...
 const PREFIJO_BEDROCK = ".";  // el que use tu servidor para jugadores Bedrock
 const DISCORD_ID = "1381047700195119136";  // ID de tu servidor de Discord
 const TOKEN  = "14l8z-6ea0024451d85447d0707e4ef5356609c2a7d426";  // Token PÚBLICO de la Headless API (nunca la secret key)
@@ -254,7 +261,7 @@ const SECCIONES = [
    ,{nombre:"Fantasmal", texto:"Una presencia de otro mundo. Rango mensual para quienes ya son Void.", imagen:"fantasmal.png",precio:"10.00", mensual:true, requiere:"Void", id:0, color:"#667085", beneficios:[]}
   ]},
   {titulo:"Kits premium", imagen:"kits.png", fondo:"#1769c2", items:[
-    {nombre:"Kit Supremo", texto:"El kit más imponente de Survival 26.3.", imagen:"supremo.jpg", precio:"15.99", id:0, beneficios:[]},
+    {nombre:"Kit Supremo", texto:"El kit más imponente de Survival 26.4.", imagen:"supremo.jpg", precio:"15.99", id:0, beneficios:[]},
     {nombre:"Kit Minero", texto:"Pensado para quienes viven bajo tierra buscando recursos.", imagen:"minero.jpg",  precio:"14.99", id:0, beneficios:[]},
     {nombre:"Kit Spawner", texto:"Para armar tus propias granjas de criaturas.", imagen:"spawner.jpg", precio:"19.99", id:0, beneficios:[]}
   ]},
@@ -369,7 +376,7 @@ async function pagar(boton){
 }
 const GRUPOS=[
   {titulo:"Rangos VIP",secciones:["Rangos VIP"]},
-  {titulo:"Survival 26.3",secciones:["Kits premium","Protecciones"],pestanas:true},
+  {titulo:"Survival 26.4",secciones:["Kits premium","Protecciones"],pestanas:true},
   {titulo:"Otros",secciones:["Unban","Limpieza de historial"],pestanas:true}
 ];
 GRUPOS.forEach((gr,n)=>{
@@ -445,7 +452,11 @@ try{
 }catch(e){}
 // El top donador lo calcula GitHub y lo guarda en top.json
 fetch("https://raw.githubusercontent.com/santufex/Tienda/main/top.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(t=>{
-  if(!t||!t.nick)return;
+  if(!t)return;
+  const total=Number(t.total)||0, pct=Math.min(100,total/30*100);
+  $("avance").style.width=pct+"%";$("barra").setAttribute("aria-valuenow",Math.round(pct));
+  $("metaTexto").textContent=pct>=100?"¡Meta cumplida! 🎉":`$${total.toFixed(2)} de $30`;
+  if(!t.nick)return;
   $("topNombre").textContent=t.nick;$("topTexto").textContent="Top donador de este mes";
   $("topCara").src="https://mc-heads.net/avatar/"+encodeURIComponent(t.nick.replace(PREFIJO_BEDROCK,""))+"/64";
 }).catch(()=>{});
