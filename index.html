@@ -113,6 +113,23 @@ dialog .precio{color:#ffd23f}
 .top{display:flex;gap:16px;align-items:center;border:3px solid #ffd23f}
 .top img{width:64px;border-radius:10px}
 .faq{scroll-margin-top:12px}
+/* Decoración */
+body{background:radial-gradient(#7c3aed22 1.5px,transparent 2px) 0 0/22px 22px,#f3f0ff}
+.lema{text-align:center;font-weight:600;color:#5b3fb0;margin:-22px 0 22px}
+.lema::before,.lema::after{content:" ✦ ";color:var(--void)}
+.bloque{background:linear-gradient(#ddd1ff,#efeaff);box-shadow:0 18px 40px #4c1d9526}
+.bloque>h2{background:linear-gradient(#9d5cff,#6d28d9);border:3px solid #fff;text-shadow:0 3px 0 #0004}
+.item,.producto{position:relative;overflow:hidden;border:3px solid color-mix(in srgb,var(--c) 45%,#fff)}
+.item{background:linear-gradient(color-mix(in srgb,var(--c) 30%,#fff),#fff 45%)}
+.item::after,.producto::after{content:"";position:absolute;top:0;bottom:0;left:-80%;width:45%;background:linear-gradient(100deg,transparent,#ffffff99,transparent);transform:skewX(-18deg);pointer-events:none}
+.item:hover::after,.producto:hover::after{left:140%;transition:left .7s}
+.item:hover{box-shadow:0 14px 30px color-mix(in srgb,var(--c) 55%,transparent)}
+.item h3{background:linear-gradient(color-mix(in srgb,var(--c) 80%,#fff),var(--c))}
+.desc{font-size:.85rem;color:#62558f;padding:10px 12px 0}
+.producto .desc{font-size:1rem;padding:8px 0}
+.cinta{position:absolute;top:12px;right:-32px;rotate:45deg;background:#ffd23f;color:#4a3200;font-weight:600;font-size:.75rem;padding:3px 34px}
+.tarjeta,details{border-left:5px solid var(--void)}
+h2::after{content:" ✦";color:#ffd23f}
 </style>
 </head>
 <body>
@@ -180,19 +197,19 @@ const DISCORD_ID = "1381047700195119136";  // ID de tu servidor de Discord
 const TOKEN  = "14l8z-6ea0024451d85447d0707e4ef5356609c2a7d426";  // Token PÚBLICO de la Headless API (nunca la secret key)
 const SECCIONES = [
   {titulo:"Rangos VIP", imagen:"rangos.png", fondo:"#6c2bd9", items:[
-    {nombre:"Sombra", imagen:"sombra.png",   precio:"2.99",  id:0, color:"#8b3fe0", beneficios:[]},
-    {nombre:"Espectro", imagen:"espectro.png", precio:"5.99",  id:0, color:"#1490e0", beneficios:[]},
-    {nombre:"Ender", imagen:"ender.png",    precio:"8.99",  id:0, color:"#1f9474", beneficios:[]},
-    {nombre:"Void", imagen:"void.png",     precio:"14.99", id:0, color:"#ea5f1f", beneficios:[]}
-   ,{nombre:"Fantasmal", imagen:"fantasmal.png",precio:"10.00", mensual:true, requiere:"Void", id:0, color:"#667085", beneficios:[]}
+    {nombre:"Sombra", texto:"El primer paso dentro del Void. Para quienes se mueven en silencio.", imagen:"sombra.png",   precio:"2.99",  id:0, color:"#8b3fe0", beneficios:[]},
+    {nombre:"Espectro", texto:"Envuelto en fuego azul, dejá tu huella en MineVoid.", imagen:"espectro.png", precio:"5.99",  id:0, color:"#1490e0", beneficios:[]},
+    {nombre:"Ender", texto:"El poder del End: violeta y esmeralda para destacar.", imagen:"ender.png",    precio:"8.99",  id:0, color:"#1f9474", beneficios:[]},
+    {nombre:"Void", texto:"El vacío en llamas. La armadura que todos reconocen.", imagen:"void.png",     precio:"14.99", id:0, color:"#ea5f1f", beneficios:[]}
+   ,{nombre:"Fantasmal", texto:"Una presencia de otro mundo. Rango mensual para quienes ya son Void.", imagen:"fantasmal.png",precio:"10.00", mensual:true, requiere:"Void", id:0, color:"#667085", beneficios:[]}
   ]},
   {titulo:"Kits premium", imagen:"kits.png", fondo:"#1769c2", items:[
-    {nombre:"Kit Supremo", imagen:"supremo.jpg", precio:"15.99", id:0, beneficios:[]},
-    {nombre:"Kit Minero", imagen:"minero.jpg",  precio:"14.99", id:0, beneficios:[]},
-    {nombre:"Kit Spawner", imagen:"spawner.jpg", precio:"19.99", id:0, beneficios:[]}
+    {nombre:"Kit Supremo", texto:"El kit más imponente de Survival 26.3.", imagen:"supremo.jpg", precio:"15.99", id:0, beneficios:[]},
+    {nombre:"Kit Minero", texto:"Pensado para quienes viven bajo tierra buscando recursos.", imagen:"minero.jpg",  precio:"14.99", id:0, beneficios:[]},
+    {nombre:"Kit Spawner", texto:"Para armar tus propias granjas de criaturas.", imagen:"spawner.jpg", precio:"19.99", id:0, beneficios:[]}
   ]},
   {titulo:"Protecciones", imagen:"protecciones.png", fondo:"#0f8a6a", items:[
-    {nombre:"Protección 200x200", precio:"5.00", id:0, beneficios:[]}
+    {nombre:"Protección 200x200", texto:"Protegé un área de 200x200 bloques para cuidar tu base.", precio:"5.00", id:0, beneficios:[]}
   ]},
   {titulo:"Unban", items:[
     {nombre:"Unban", precio:"6.99", id:0, max:3, imagen:"unban.jpg", texto:"Quita tu baneo en el servidor de Minecraft.", beneficios:["Quita un baneo activo","No protege de futuras sanciones"]}
@@ -216,6 +233,7 @@ function contar(){try{localStorage.setItem("carro",JSON.stringify(carro.map(i=>i
 function agregar(i){if(!usuario){pendiente=i;return $("login").showModal()}if(carro.includes(i))return aviso("Ya está en tu carrito.");carro.push(i);contar();aviso(i.nombre+" agregado al carrito."+(i.requiere?" Requiere el rango "+i.requiere+".":""))}
 function ver(i){
   const v=abrir(i.nombre);if(i.imagen){const im=crear("img","",v,"arte");im.src=i.imagen;im.alt=""}
+  if(i.texto)crear("p",i.texto,v);
   const precioEl=crear("p",precio(i),v,"precio");
   if(i.max)crear("p",`Máximo ${i.max} usos por jugador.`,v);
   if(i.requiere)crear("p","Necesitás tener el rango "+i.requiere+".",v);
@@ -307,6 +325,7 @@ const GRUPOS=[
 GRUPOS.forEach((gr,n)=>{
   const bloque=crear("section","",$("tienda"),"bloque");bloque.id="g"+n;
   crear("h2",gr.titulo,bloque);
+  crear("p",["Elegí tu poder dentro del Void","Todo para tu aventura en Survival","Segundas oportunidades"][n],bloque,"lema");
   const enlace=crear("a","",$("lateral"));enlace.href="#g"+n;
   const icono=crear("img","",enlace);icono.alt="";icono.src=["void.png","ender.png","unban.jpg"][n];
   crear("span",gr.titulo,enlace);
@@ -325,7 +344,8 @@ GRUPOS.forEach((gr,n)=>{
       if(i.imagen){const im=crear("img","",c,"arte");im.src=i.imagen;im.alt=i.nombre}else crear("div","",c,"gema");
       const d=menu?crear("div","",c):c;
       crear("h3",i.nombre,d);
-      if(i.texto)crear("p",i.texto,d);
+      if(i.texto)crear("p",i.texto,d,"desc");
+      if(i.mensual)crear("span","Mensual",c,"cinta");
       if(i.max)crear("p",`Máximo ${i.max} usos por jugador.`,d,"limite");
       crear("div",precio(i),d,"precio");
       if(!menu&&i.beneficios.length){const ul=crear("ul","",d);i.beneficios.forEach(x=>crear("li",x,ul))}
