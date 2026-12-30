@@ -257,16 +257,29 @@ async function post(url,datos){
   if(!r.ok)throw new Error("Tebex respondió "+r.status);
   return (await r.json()).data;
 }
+// Busca en Tebex el id de cada producto por su nombre
+const limpio=t=>t.normalize("NFD").replace(/[^a-z0-9]/gi,"").toLowerCase();
+async function vincular(){
+  const r=await fetch(`${API}/accounts/${TOKEN}/categories?includePackages=1`,{headers:{Accept:"application/json"}});
+  if(!r.ok)throw new Error("Tebex respondió "+r.status);
+  const paquetes=(await r.json()).data.flatMap(c=>c.packages||[]);
+  for(const i of SECCIONES.flatMap(s=>s.items)){
+    const p=paquetes.find(p=>p.id===i.id)||paquetes.find(p=>[limpio(i.nombre),"rango"+limpio(i.nombre)].includes(limpio(p.name)));
+    if(p){i.id=p.id;i.tipo=p.type}
+  }
+}
 async function pagar(boton){
   const fallo=t=>{$("ventana").close();aviso(t)};
   if(!usuario){fallo("Primero cargá tu nick arriba.");return $("login").showModal()}
-  if(!TOKEN||carro.some(i=>!i.id))return fallo("Hay productos sin conectar a Tebex.");
+  try{await vincular()}catch(e){return fallo("No se pudo leer la tienda de Tebex. "+e.message)}
+  const faltan=carro.filter(i=>!i.id).map(i=>i.nombre);
+  if(faltan.length)return fallo("No encontré en Tebex: "+faltan.join(", ")+".");
   boton.disabled=true;boton.textContent="Abriendo el pago...";
   try{
     const aqui=location.href.split(/[?#]/)[0];
     const c=await post(`${API}/accounts/${TOKEN}/baskets`,{username:usuario,complete_url:aqui+"?gracias",cancel_url:aqui});
     let fin;
-    for(const i of carro)fin=await post(`${API}/baskets/${c.ident}/packages`,{package_id:i.id,quantity:1,type:i.mensual?"subscription":"single"});
+    for(const i of carro)fin=await post(`${API}/baskets/${c.ident}/packages`,{package_id:i.id,quantity:1,type:(i.tipo&&i.tipo!=="both")?i.tipo:(i.mensual?"subscription":"single")});
     for(const [valor,ruta,campo] of [[codigos.cupon,"coupons","coupon_code"],[codigos.creador,"creator-codes","creator_code"]]){
       if(!valor)continue;
       const x=await fetch(`${API}/accounts/${TOKEN}/baskets/${c.ident}/${ruta}`,{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({[campo]:valor})});
