@@ -1,0 +1,43 @@
+name: Top donador
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  top:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Calcular el top del mes
+        env:
+          TEBEX_SECRET: ${{ secrets.TEBEX_SECRET }}
+        run: |
+          python3 - <<'PY'
+          import json, os, datetime, urllib.request
+          mes = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m")
+          totales, pagina = {}, 1
+          while True:
+              req = urllib.request.Request(
+                  f"https://plugin.tebex.io/payments?paged={pagina}",
+                  headers={"X-Tebex-Secret": os.environ["TEBEX_SECRET"], "User-Agent": "MineVoid"})
+              datos = json.load(urllib.request.urlopen(req, timeout=30))
+              pagos = datos["data"]
+              for p in pagos:
+                  if p["date"].startswith(mes) and p.get("status", "Complete") == "Complete":
+                      nick = p["player"]["name"]
+                      totales[nick] = totales.get(nick, 0) + float(p["amount"])
+              if not pagos or pagos[-1]["date"][:7] < mes or pagina >= datos.get("last_page", 1):
+                  break
+              pagina += 1
+          nick = max(totales, key=totales.get) if totales else ""
+          with open("top.json", "w") as f:
+              json.dump({"nick": nick}, f)
+          PY
+      - name: Guardar si cambió
+        run: |
+          git config user.name "top-donador"
+          git config user.email "actions@users.noreply.github.com"
+          git add top.json
+          git diff --cached --quiet || (git commit -m "Actualizar top donador" && git push)
