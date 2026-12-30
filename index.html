@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MineVoid Network | Tienda</title>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Rubik:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--panel:#141029;--line:#ffffff17;--text:#f6f4ff;--soft:#a9a2c8;--void:#8b5cf6;--ender:#3ef0b8}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font:16px/1.6 Rubik,sans-serif;color:var(--text);background:radial-gradient(ellipse 80% 50% at 50% 0,#2c1568,transparent),#07050f;background-attachment:fixed}
+#cielo{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+h1,h2,h3{font-family:'Lilita One',sans-serif;font-weight:400;line-height:1.15}
+.ancho,nav,header,main,#comprar,.faq{width:min(1080px,92vw);margin-inline:auto}
+nav{display:flex;align-items:center;gap:24px;padding:18px 0}
+nav b{font:1.6rem 'Lilita One';margin-right:auto}
+nav a,footer a{color:var(--soft);text-decoration:none}
+button,input,.cta{font:inherit;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px 16px;background:#ffffff0d}
+button,.cta{cursor:pointer;font-weight:600;text-decoration:none;transition:filter .2s,translate .2s}
+button:hover,.cta:hover{filter:brightness(1.2);translate:0 -2px}
+.main,.cta{background:var(--ender);border-color:var(--ender);color:#04241a}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+header{display:grid;grid-template-columns:1.4fr 1fr;gap:40px;align-items:center;padding:48px 0 64px}
+header h1{font-size:clamp(2.4rem,5.5vw,4rem)}
+header h1+p{color:var(--soft);font-size:1.15rem;margin:14px 0 26px;max-width:32ch}
+#logo{display:block;max-width:min(100%,340px);max-height:180px;margin-bottom:18px}
+.estado{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+.estado>*{border:1px solid var(--line);background:#ffffff0d;border-radius:99px;padding:6px 16px;color:var(--soft);font-size:.9rem;text-decoration:none}
+.punto{display:inline-block;width:8px;height:8px;border-radius:9px;background:var(--ender);margin-right:8px}
+.login{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:24px;text-align:center;box-shadow:0 30px 80px #6d28d944}
+#skin{height:170px;margin-bottom:16px;filter:drop-shadow(0 0 24px var(--void))}
+.plat{display:grid;grid-template-columns:1fr 1fr;background:#0006;border-radius:12px;padding:4px;margin-bottom:12px}
+.plat label{cursor:pointer;border-radius:9px;padding:6px}
+.plat input{position:absolute;opacity:0}
+.plat label:has(:checked){background:var(--void)}
+.plat label:has(:focus-visible){outline:3px solid #fff}
+.nick{display:grid;gap:10px}
+h2{font-size:2rem;margin:56px 0 20px;scroll-margin-top:20px}
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.cat{position:relative;overflow:hidden;height:250px;text-align:left;padding:28px;border:0;border-radius:22px;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(135deg,var(--c),#0d0920 110%)}
+.cat strong{position:relative;z-index:1;font:400 clamp(1.8rem,3.5vw,2.7rem)/1.1 'Lilita One';max-width:60%}
+.cat span{position:relative;z-index:1;opacity:.8}
+.cat img{position:absolute;right:16px;top:24px;height:120%;max-width:45%;object-fit:contain;object-position:top;filter:drop-shadow(0 12px 18px #0009)}
+.cat.activa{box-shadow:0 0 0 3px var(--text),0 0 40px var(--c)}
+.sub{font-size:1.3rem;margin:28px 0 12px;color:var(--soft)}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.item{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center;padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:18px;transition:translate .25s,border-color .25s}
+.item:hover{translate:0 -5px;border-color:var(--c)}
+.item>:not(button){grid-column:1/-1}
+.gema{height:130px;border-radius:12px;background:radial-gradient(circle,color-mix(in srgb,var(--c) 45%,transparent),#0000 70%),#0b0818;position:relative}
+.gema::after{content:"";position:absolute;inset:26px calc(50% - 32px);background:linear-gradient(150deg,#fff,var(--c) 40%,#241452);clip-path:polygon(50% 0,100% 30%,80% 82%,50% 100%,20% 82%,0 30%)}
+.item h3{font-size:1.5rem;margin-top:6px}
+.precio{font-size:1.25rem;font-weight:600;color:var(--ender)}
+.item button{padding:9px 6px;font-size:.9rem}
+.pasos{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));list-style:none;counter-reset:p}
+.pasos li{counter-increment:p;border-top:2px solid var(--void);padding-top:14px;color:var(--soft)}
+.pasos li::before{content:counter(p);display:block;font:2.4rem 'Lilita One';color:var(--void)}
+details{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:600}
+details p{color:var(--soft);margin-top:8px}
+dialog{margin:auto;width:min(440px,92vw);background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:20px;padding:26px}
+dialog::backdrop{background:#000b;backdrop-filter:blur(4px)}
+dialog.carro{margin:0 0 0 auto;height:100%;max-height:100%;border-radius:20px 0 0 20px}
+dialog h3{font-size:1.8rem;margin-bottom:10px}
+dialog ul{padding-left:20px}
+.fila{display:flex;gap:10px;justify-content:space-between;align-items:center;margin:12px 0}
+#msg{position:fixed;left:50%;bottom:16px;translate:-50%;background:#ffd479;color:#2b1d00;padding:10px 18px;border-radius:8px;z-index:9;width:max-content;max-width:92vw}
+#msg:empty{display:none}
+footer{text-align:center;color:var(--soft);font-size:.85rem;padding:56px 20px 30px}
+footer a{margin:0 10px}
+@media(max-width:700px){header,.cats{grid-template-columns:1fr}header{padding-top:16px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+header{display:block;text-align:center;padding:30px 0}
+#logo{margin:0 auto 10px}
+.estado{justify-content:center;margin-top:14px}
+.ingreso{display:grid;grid-template-columns:1fr 2.1fr;gap:22px}
+.caja{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:26px;box-shadow:0 20px 60px #0006}
+.lado{text-align:center;padding:0 0 26px;overflow:hidden}
+.lado p{color:var(--soft);margin:6px 20px 16px}
+.lado h3{font-size:1.6rem;margin:20px 16px 0}
+.retrato{background:radial-gradient(circle,#a78bfa,#4c1d95);height:250px;display:grid;place-items:center}
+#skin{height:215px;margin:0}
+.paso{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+.paso i{font:1.4rem 'Lilita One';width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:var(--void);box-shadow:0 4px 0 #4c1d95;flex:none}
+.paso p{color:var(--soft);font-size:.9rem}
+.plat{gap:14px;background:none;padding:0;margin-bottom:26px}
+.plat label{display:flex;gap:14px;align-items:center;padding:16px;border-radius:16px;border:3px solid transparent;opacity:.55;background:linear-gradient(135deg,#6d28d9,#3b1785);text-align:left;font-size:.8rem}
+.plat label.bed{background:linear-gradient(135deg,#0f9d76,#075044)}
+.plat label:has(:checked){opacity:1;border-color:#fff;background-color:transparent}
+.plat label.java:has(:checked){background:linear-gradient(135deg,#8b5cf6,#4c1d95)}
+.plat img{width:54px}
+.plat b{display:block;font:1.4rem 'Lilita One'}
+.campo{display:flex;align-items:center;gap:12px;border:2px solid var(--void);border-radius:14px;padding:6px 12px;background:#0005;margin-bottom:14px}
+.campo input{flex:1;min-width:0;border:0;background:none}
+.campo img{width:36px;border-radius:6px}
+.caja>.main{width:100%;padding:15px;font-size:1.05rem;box-shadow:0 5px 0 #0f8a6a}
+.chip{border:1px solid var(--line);border-radius:10px;padding:8px 14px;background:#ffffff0d}
+@media(max-width:700px){.ingreso{grid-template-columns:1fr}.lado{order:2}.plat{grid-template-columns:1fr}nav{flex-wrap:wrap;gap:12px}}
+#login{width:min(860px,94vw);padding:0;border:0;background:none}
+#login .ingreso{width:100%}
+#cerrarLogin{width:100%;margin-top:14px}
+@media(max-width:700px){#login .lado{display:none}}
+.arte{width:100%;height:210px;object-fit:contain;border-radius:12px;background:radial-gradient(circle,color-mix(in srgb,var(--c,#8b5cf6) 55%,transparent),#0000 70%),#0b0818;padding:8px;transition:scale .3s}
+.item:hover .arte{scale:1.04}
+dialog .arte{height:260px}
+#logo{max-width:min(100%,300px);max-height:300px;-webkit-mask:radial-gradient(closest-side,#000 70%,transparent);mask:radial-gradient(closest-side,#000 70%,transparent);filter:none}
+</style>
+</head>
+<body>
+<canvas id="cielo" aria-hidden="true"></canvas>
+<nav><b>MineVoid</b><a href="#tienda">Tienda</a><a href="#faq">Ayuda</a><a class="chip" href="#tienda" id="usuarioNav">Iniciar sesión</a><button id="verCarro">Carrito (0)</button></nav>
+<header>
+ <img id="logo" src="logo.png" alt="MineVoid Network" onerror="this.hidden=true">
+ <h1>Tienda oficial</h1>
+ <div class="estado">
+  <button type="button" id="ip">IP: Próximamente</button>
+  <a id="discord" target="_blank" rel="noopener"><span class="punto"></span><span id="online">Discord</span></a>
+ </div>
+</header>
+<dialog id="login" aria-label="Iniciar sesión">
+<div class="ingreso">
+ <aside class="caja lado">
+  <div class="retrato"><img id="skin" src="https://mc-heads.net/body/MHF_Steve/240" alt="Skin del jugador"></div>
+  <h3>¿Es tu primera compra?</h3>
+  <p>Son 3 pasos muy fáciles.</p>
+  <a class="cta" href="#comprar">Ver la guía</a>
+ </aside>
+ <form class="caja" id="formNick">
+  <div class="paso"><i>1</i><div><h3>Elegí tu plataforma</h3><p>¿En qué versión de Minecraft jugás?</p></div></div>
+  <div class="plat" role="radiogroup" aria-label="Plataforma">
+   <label class="java"><input type="radio" name="plat" value="java" checked><img src="https://mc-heads.net/head/MHF_Enderman/80" alt=""><span><b>Java</b>PC: Windows, Mac, Linux</span></label>
+   <label class="bed"><input type="radio" name="plat" value="bedrock"><img src="https://mc-heads.net/head/MHF_Slime/80" alt=""><span><b>Bedrock</b>Celular y consolas</span></label>
+  </div>
+  <div class="paso"><i>2</i><div><h3>Ingresá tu nombre</h3><p>Escribilo tal como aparece en el juego.</p></div></div>
+  <div class="campo"><img id="cara" src="https://mc-heads.net/avatar/MHF_Question/40" alt=""><input id="nick" placeholder="Tu nombre de usuario" aria-label="Tu nombre de usuario" maxlength="17" required></div>
+  <button class="main">Iniciar sesión →</button>
+  <p id="saludo" role="status"></p>
+  <button type="button" id="cerrarLogin">Cerrar</button>
+ </form>
+</div>
+</dialog>
+<main id="tienda"><h2>Elegí una categoría</h2></main>
+<section id="comprar"><h2>Cómo comprar</h2>
+ <ol class="pasos"><li>Elegí Java o Bedrock y escribí tu nick tal cual.</li><li>Agregá productos al carrito y pagá en Tebex.</li><li>Entrá al servidor. Si tu compra no llega, avisá al staff.</li></ol>
+</section>
+<section class="faq" id="faq"><h2>Preguntas frecuentes</h2>
+<details><summary>¿Cómo compro?</summary><p>Escribí tu nick, agregá productos al carrito y tocá Pagar. El pago se hace en Tebex.</p></details>
+<details><summary>¿Cuándo recibo mi compra?</summary><p>Normalmente en pocos minutos. Si el producto lo pide, tenés que estar conectado al servidor.</p></details>
+<details><summary>¿Qué pasa si escribí mal el nick?</summary><p>Revisalo antes de pagar. Si ya pagaste, contactá al staff con tu comprobante de Tebex.</p></details>
+<details><summary>¿Es seguro pagar?</summary><p>Los pagos los procesa Tebex. Esta página no ve ni guarda los datos de tu tarjeta.</p></details>
+<details><summary>No me llegó la compra, ¿qué hago?</summary><p>Contactá al staff con tu nick y el número de transacción.</p></details>
+</section>
+<footer><p><a href="#tienda">Tienda</a><a href="#comprar">Cómo comprar</a><a href="#faq">Ayuda</a></p>MineVoid Network. No estamos afiliados a Mojang ni a Microsoft.</footer>
+<dialog id="ventana"></dialog>
+<div id="msg" role="status"></div>
+<script>
+/* ====== EDITÁ SOLO ESTA PARTE ====== */
+const PREFIJO_BEDROCK = ".";  // el que use tu servidor para jugadores Bedrock
+const DISCORD_ID = "";  // ID de tu servidor de Discord
+const TOKEN  = "";  // Token PÚBLICO de la Headless API (nunca la secret key)
+const SECCIONES = [
+  {titulo:"Rangos VIP", imagen:"rangos.png", fondo:"#6c2bd9", items:[
+    {nombre:"Sombra", imagen:"sombra.png",   precio:"2.99",  id:0, color:"#9aa7c7", beneficios:[]},
+    {nombre:"Espectro", imagen:"espectro.png", precio:"5.99",  id:0, color:"#7fd8ff", beneficios:[]},
+    {nombre:"Ender", imagen:"ender.png",    precio:"8.99",  id:0, color:"#38e0b0", beneficios:[]},
+    {nombre:"Void", imagen:"void.png",     precio:"14.99", id:0, color:"#c58bff", beneficios:[]}
+   ,{nombre:"Fantasmal", imagen:"fantasmal.png",precio:"10.00", mensual:true, requiere:"Void", id:0, color:"#e8f4ff", beneficios:[]}
+  ]},
+  {titulo:"Kits premium", imagen:"kits.png", fondo:"#1769c2", items:[
+    {nombre:"Kit Supremo", precio:"15.99", id:0, beneficios:[]},
+    {nombre:"Kit Minero",  precio:"14.99", id:0, beneficios:[]},
+    {nombre:"Kit Spawner", precio:"19.99", id:0, beneficios:[]}
+  ]},
+  {titulo:"Protecciones", imagen:"protecciones.png", fondo:"#0f8a6a", items:[
+    {nombre:"Protección 200x200", precio:"5.00", id:0, beneficios:[]}
+  ]}
+];
+/* =================================== */
+const API="https://headless.tebex.io/api";
+const $=id=>document.getElementById(id);
+const carro=[];
+let usuario="", reloj, pendiente=null;
+function aviso(t){$("msg").textContent=t;clearTimeout(reloj);reloj=setTimeout(()=>$("msg").textContent="",5000)}
+function crear(tag,texto,padre,clase){const e=document.createElement(tag);e.textContent=texto||"";if(clase)e.className=clase;padre.appendChild(e);return e}
+const precio=i=>"$"+i.precio+(i.mensual?" al mes":"");
+function abrir(titulo){const v=$("ventana");v.textContent="";v.className="";crear("h3",titulo,v);if(!v.open)v.showModal();return v}
+function cerrar(v){crear("button","Cerrar",v).onclick=()=>$("ventana").close()}
+function contar(){$("verCarro").textContent=`Carrito (${carro.length})`}
+function agregar(i){if(!usuario){pendiente=i;return $("login").showModal()}if(carro.includes(i))return aviso("Ya está en tu carrito.");carro.push(i);contar();aviso(i.nombre+" agregado al carrito."+(i.requiere?" Requiere el rango "+i.requiere+".":""))}
+function ver(i){
+  const v=abrir(i.nombre);if(i.imagen){const im=crear("img","",v,"arte");im.src=i.imagen;im.alt=""}
+  crear("p",precio(i),v,"precio");
+  if(i.requiere)crear("p","Necesitás tener el rango "+i.requiere+".",v);
+  if(i.beneficios.length){const ul=crear("ul","",v);i.beneficios.forEach(b=>crear("li",b,ul))}
+  else crear("p","Pronto vas a ver acá todo lo que incluye.",v);
+  const f=crear("div","",v,"fila");
+  crear("button","Agregar al carrito",f,"main").onclick=()=>{v.close();agregar(i)};
+  cerrar(f);
+}
+function verCarro(){
+  const v=abrir("Tu carrito");v.className="carro";
+  if(!carro.length)crear("p","Todavía no agregaste nada.",v);
+  carro.forEach((i,n)=>{const f=crear("div","",v,"fila");crear("span",`${i.nombre}, ${precio(i)}`,f);crear("button","Quitar",f).onclick=()=>{carro.splice(n,1);contar();verCarro()}});
+  if(carro.length){
+    const total=carro.reduce((t,i)=>t+Number(i.precio||0),0);
+    crear("p","Total estimado: $"+total.toFixed(2),v,"precio");
+    const b=crear("button","Pagar",v,"main");b.onclick=()=>pagar(b);
+  }
+  cerrar(crear("div","",v,"fila"));
+}
+async function post(url,datos){
+  const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(datos)});
+  if(!r.ok)throw new Error("Tebex respondió "+r.status);
+  return (await r.json()).data;
+}
+async function pagar(boton){
+  const fallo=t=>{$("ventana").close();aviso(t)};
+  if(!usuario){fallo("Primero cargá tu nick arriba.");return $("login").showModal()}
+  if(!TOKEN||carro.some(i=>!i.id))return fallo("Hay productos sin conectar a Tebex.");
+  boton.disabled=true;boton.textContent="Abriendo el pago...";
+  try{
+    const aqui=location.href.split(/[?#]/)[0];
+    const c=await post(`${API}/accounts/${TOKEN}/baskets`,{username:usuario,complete_url:aqui+"?gracias",cancel_url:aqui});
+    let fin;
+    for(const i of carro)fin=await post(`${API}/baskets/${c.ident}/packages`,{package_id:i.id,quantity:1,type:i.mensual?"subscription":"single"});
+    location.href=fin.links.checkout;
+  }catch(e){fallo("No se pudo abrir el pago. "+e.message)}
+}
+const cats=crear("div","",$("tienda"),"cats"), bloques=[];
+const GRUPOS=[
+  {titulo:"Rangos VIP",imagen:"rangos.png",fondo:"#6c2bd9",secciones:["Rangos VIP"]},
+  {titulo:"Survival 26.3",imagen:"survival.png",fondo:"#14855f",secciones:["Kits premium","Protecciones"]}
+];
+GRUPOS.forEach(gr=>{
+  const cat=crear("button","",cats,"cat");cat.style.setProperty("--c",gr.fondo);
+  crear("strong",gr.titulo,cat);crear("span","Click para ver",cat);
+  const img=crear("img","",cat);img.alt="";img.onerror=()=>{img.onerror=null;img.src="https://mc-heads.net/body/"+(gr.titulo==="Rangos VIP"?"MHF_Enderman":"MHF_Steve")+"/300"};
+  if(gr.titulo==="Rangos VIP")img.onerror=()=>{img.onerror=null;img.src="void.png"};img.src=gr.imagen;
+  const bloque=crear("div","",$("tienda"));bloque.hidden=true;bloques.push(bloque);
+  crear("h2",gr.titulo,bloque);
+  SECCIONES.filter(s=>gr.secciones.includes(s.titulo)).forEach(s=>{
+    if(gr.secciones.length>1)crear("h3",s.titulo,bloque,"sub");
+    const g=crear("div","",bloque,"grid");
+    for(const i of s.items){
+      const c=crear("div","",g,"item");c.style.setProperty("--c",i.color||"#9d5cff");
+      if(i.imagen){const im=crear("img","",c,"arte");im.src=i.imagen;im.alt="Rango "+i.nombre}else crear("div","",c,"gema");crear("h3",i.nombre,c);crear("div",precio(i),c,"precio");
+      crear("button","Visualizar",c).onclick=()=>ver(i);
+      crear("button","Agregar",c,"main").onclick=()=>agregar(i);
+    }
+  });
+  cat.onclick=()=>{
+    bloques.forEach(x=>x.hidden=x!==bloque);
+    [...cats.children].forEach(x=>x.classList.toggle("activa",x===cat));
+    bloque.querySelector("h2").scrollIntoView();
+  };
+});
+$("verCarro").onclick=verCarro;
+$("usuarioNav").onclick=e=>{e.preventDefault();pendiente=null;$("login").showModal()};
+$("cerrarLogin").onclick=()=>$("login").close();
+$("login").onclose=()=>{pendiente=null};
+document.querySelector(".lado .cta").onclick=()=>$("login").close();
+$("ip").onclick=()=>aviso("La IP se anuncia pronto.");
+async function contarDiscord(){
+  if(!DISCORD_ID)return;
+  try{
+    const r=await fetch(`https://discord.com/api/guilds/${DISCORD_ID}/widget.json`);
+    if(!r.ok)return;
+    const d=await r.json();
+    $("online").textContent=d.presence_count+" online en Discord";
+    if(d.instant_invite)$("discord").href=d.instant_invite;
+  }catch(e){}
+}
+contarDiscord();setInterval(contarDiscord,60000);
+$("formNick").onsubmit=e=>{
+  e.preventDefault();const nombre=$("nick").value.trim();if(!nombre)return;
+  const bedrock=document.querySelector("[name=plat]:checked").value==="bedrock";
+  usuario=(bedrock?PREFIJO_BEDROCK:"")+nombre;
+  $("skin").src="https://mc-heads.net/body/"+encodeURIComponent(bedrock?"MHF_Steve":nombre)+"/240";
+  $("saludo").textContent="Comprando como "+usuario;
+  $("usuarioNav").textContent=usuario;
+  const item=pendiente;$("login").close();
+  if(item)agregar(item);else aviso("Listo, "+usuario+".");
+  $("cara").src="https://mc-heads.net/avatar/"+encodeURIComponent(bedrock?"MHF_Steve":nombre)+"/40";
+};
+$("nick").oninput=()=>{usuario="";$("usuarioNav").textContent="Iniciar sesión";$("saludo").textContent=""};
+document.querySelectorAll("[name=plat]").forEach(x=>x.onchange=$("nick").oninput);
+if(location.search==="?gracias")aviso("¡Gracias por tu compra!");
+
+/* Fondo espacial */
+const lienzo=$("cielo"), ctx=lienzo.getContext("2d");
+const quieto=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let estrellas=[], fugaz=null;
+function medir(){
+  lienzo.width=innerWidth;lienzo.height=innerHeight;
+  estrellas=Array.from({length:Math.min(260,innerWidth*innerHeight/5000)},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,z:Math.random(),f:Math.random()*6}));
+}
+function pintar(t){
+  ctx.clearRect(0,0,lienzo.width,lienzo.height);
+  for(const e of estrellas){
+    if(!quieto){e.y+=.05+e.z*.25;if(e.y>lienzo.height)e.y=0}
+    ctx.globalAlpha=.45+.45*Math.sin(t/700+e.f);
+    ctx.fillStyle=e.z>.9?"#b79bff":"#fff";
+    ctx.beginPath();ctx.arc(e.x,e.y,.4+e.z*1.3,0,7);ctx.fill();
+  }
+  if(!fugaz&&!quieto&&Math.random()<.004)fugaz={x:Math.random()*lienzo.width,y:Math.random()*lienzo.height*.4,v:1};
+  if(fugaz){
+    const {x,y,v}=fugaz, g=ctx.createLinearGradient(x,y,x-110,y-55);
+    g.addColorStop(0,"#fff");g.addColorStop(1,"transparent");
+    ctx.globalAlpha=v;ctx.strokeStyle=g;ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-110,y-55);ctx.stroke();
+    fugaz.x+=9;fugaz.y+=4.5;fugaz.v-=.015;if(fugaz.v<=0)fugaz=null;
+  }
+  if(!quieto)requestAnimationFrame(pintar);
+}
+addEventListener("resize",()=>{medir();if(quieto)pintar(0)});
+medir();pintar(0);
+</script>
+</body>
+</html>
