@@ -33,7 +33,7 @@ jobs:
               pagina += 1
           nick = max(totales, key=totales.get) if totales else ""
           with open("top.json", "w") as f:
-              json.dump({"nick": nick}, f)
+              json.dump({"nick": nick, "total": round(sum(totales.values()), 2)}, f)
           PY
       - name: Guardar si cambió
         run: |
